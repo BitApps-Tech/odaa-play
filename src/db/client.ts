@@ -1,6 +1,6 @@
 import { drizzle } from "drizzle-orm/mysql2";
 import mysql from "mysql2/promise";
-import { databaseUrl, parseMysqlUrl } from "./env";
+import { mysqlConfig } from "./env";
 import * as schema from "./schema";
 
 let pool: mysql.Pool | undefined;
@@ -8,7 +8,7 @@ let dbReady: Promise<void> | undefined;
 
 export function getPool() {
   if (!pool) {
-    const cfg = parseMysqlUrl(databaseUrl());
+    const cfg = mysqlConfig();
     pool = mysql.createPool({
       host: cfg.host,
       port: cfg.port,

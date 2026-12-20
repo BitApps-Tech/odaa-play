@@ -18,7 +18,27 @@ export function loadEnvFile() {
 
 export function databaseUrl() {
   loadEnvFile();
-  return process.env["DATABASE_URL"] ?? "mysql://root@127.0.0.1:3306/odaa_play";
+  return process.env["DATABASE_URL"] ?? "";
+}
+
+export function mysqlConfig() {
+  loadEnvFile();
+  const url = databaseUrl();
+  if (url) return parseMysqlUrl(url);
+
+  const host = process.env["MYSQL_HOST"] || process.env["DB_HOST"];
+  if (host) {
+    const port = Number(process.env["MYSQL_PORT"] || process.env["DB_PORT"] || 3306);
+    return {
+      host,
+      port: Number.isFinite(port) && port > 0 ? port : 3306,
+      user: process.env["MYSQL_USER"] || process.env["DB_USER"] || "root",
+      password: process.env["MYSQL_PASSWORD"] || process.env["DB_PASSWORD"] || "",
+      database: process.env["MYSQL_DATABASE"] || process.env["DB_NAME"] || "odaa_play",
+    };
+  }
+
+  return parseMysqlUrl("mysql://root@127.0.0.1:3306/odaa_play");
 }
 
 export function parseMysqlUrl(url: string) {

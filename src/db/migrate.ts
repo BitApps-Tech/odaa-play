@@ -1,9 +1,9 @@
 import mysql from "mysql2/promise";
-import { databaseUrl, parseMysqlUrl } from "./env";
+import { mysqlConfig } from "./env";
 import { SCHEMA_SQL } from "./sql";
 
 export async function migrate() {
-  const cfg = parseMysqlUrl(databaseUrl());
+  const cfg = mysqlConfig();
   try {
     const root = await mysql.createConnection({
       host: cfg.host,
