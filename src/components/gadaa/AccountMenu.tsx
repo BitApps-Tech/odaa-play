@@ -1,4 +1,4 @@
-import { useNavigate, useRouter } from "@tanstack/react-router";
+import { Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { ChevronDown, LogOut, Phone, Sparkles, Trophy } from "lucide-react";
 import {
   DropdownMenu,
@@ -7,21 +7,34 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { getClientSession, signOut } from "@/lib/auth";
-import { player } from "@/lib/gadaa-data";
+import { usePlayer } from "@/lib/player-context";
+import { initialsFromName } from "@/lib/player-level";
 import { fill, useI18n } from "@/lib/i18n";
+import { signOutPlayer } from "@/lib/player-fns";
 
 export function AccountMenu() {
   const { t } = useI18n();
   const router = useRouter();
   const navigate = useNavigate();
-  const session = getClientSession();
+  const player = usePlayer();
 
-  function handleSignOut() {
-    signOut();
-    void router.invalidate().then(() => {
-      void navigate({ to: "/login", replace: true });
-    });
+  if (!player) {
+    return (
+      <Link
+        to="/login"
+        className="rounded-full bg-primary px-3.5 py-2 text-sm font-semibold text-primary-foreground"
+      >
+        {t.nav.signIn}
+      </Link>
+    );
+  }
+
+  const initials = initialsFromName(player.displayName);
+
+  async function handleSignOut() {
+    await signOutPlayer();
+    await router.invalidate();
+    await navigate({ to: "/quests", search: {}, replace: true });
   }
 
   return (
@@ -33,7 +46,7 @@ export function AccountMenu() {
           className="glass flex items-center gap-1.5 rounded-full py-1 pr-2 pl-1 transition-colors hover:bg-accent"
         >
           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
-            {player.initials}
+            {initials}
           </span>
           <ChevronDown className="mr-0.5 h-4 w-4 text-muted-foreground" />
         </button>
@@ -45,10 +58,10 @@ export function AccountMenu() {
           </p>
           <div className="flex items-center gap-3">
             <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
-              {player.initials}
+              {initials}
             </span>
             <div className="min-w-0 leading-tight">
-              <p className="truncate font-display text-sm font-bold">{player.name}</p>
+              <p className="truncate font-display text-sm font-bold">{player.displayName}</p>
               <p className="mt-0.5 text-xs text-muted-foreground">
                 {fill(t.common.level, { level: player.level, title: t.dashboard.playerTitle })}
               </p>
@@ -58,10 +71,10 @@ export function AccountMenu() {
               </p>
             </div>
           </div>
-          {session?.phone && (
+          {player.phone && (
             <p className="mt-3 flex items-center gap-1.5 truncate text-[11px] text-muted-foreground">
               <Phone className="h-3 w-3 shrink-0" />
-              {t.nav.phone}: {session.phone}
+              {t.nav.phone}: {player.phone}
             </p>
           )}
         </div>
@@ -87,7 +100,7 @@ export function AccountMenu() {
 
         <DropdownMenuItem
           className="cursor-pointer rounded-lg text-muted-foreground focus:text-foreground"
-          onSelect={handleSignOut}
+          onSelect={() => void handleSignOut()}
         >
           <LogOut className="h-4 w-4" />
           {t.nav.signOut}

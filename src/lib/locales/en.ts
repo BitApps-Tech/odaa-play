@@ -13,7 +13,8 @@ export const en: Messages = {
       map: "Tourism Map",
       heritage: "Heritage",
       leaderboard: "Leaderboard",
-      aiGuide: "AI Guide",
+      aiGuide: "Odaa AI",
+      signIn: "Sign in",
       signOut: "Sign out",
       menu: "Toggle navigation",
       language: "Language",
@@ -36,12 +37,27 @@ export const en: Messages = {
       hidePassword: "Hide password",
       submit: "Sign in",
       submitting: "Signing in…",
-      newNumber: "New number? We will create your quest profile on first sign-in.",
+      newNumber: "Use the phone number and password for an existing account.",
+      createAccount: "Create an account",
+      haveAccount: "Already have an account? Sign in",
+      registerTitle: "Create account",
+      registerSubtitle: "Register with your phone number to start playing.",
+      confirmPassword: "Confirm password",
+      registerSubmit: "Create account",
+      registerSubmitting: "Creating account…",
       errors: {
         invalid_phone: "Enter a valid Ethiopian mobile number (09 or 07).",
         short_password: "Password must be at least 6 characters.",
         wrong_password: "Incorrect password for this phone number.",
+        unknown_account: "No account found for this phone number. Create an account first.",
+        phone_taken: "This phone number already has an account. Sign in instead.",
+        password_mismatch: "Passwords do not match.",
       },
+    },
+    footer: {
+      copyright: "© {year} Oromia Culture and Tourism Bureau. All rights reserved.",
+      developedBy: "Designed and developed by",
+      bitapps: "BitApps Tech",
     },
     common: {
       level: "Level {level}: {title}",
@@ -52,6 +68,8 @@ export const en: Messages = {
       pageNotFoundBody: "The page you're looking for doesn't exist or has been moved.",
       pageFailed: "This page didn't load",
       pageFailedBody: "Something went wrong on our end. You can try refreshing or head back home.",
+      maintenanceTitle: "Odaa Play is under maintenance",
+      maintenanceBody: "The games are paused for a short update. Please check back soon.",
     },
     dashboard: {
       featured: "Featured Quest",
@@ -108,6 +126,15 @@ export const en: Messages = {
       continue: "Continue",
       ofTotal: "{done} / {total}",
       featured: "Featured quest",
+      recentScores: "Recent scores",
+      noScores: "Finish a game to save your first score.",
+      score: "Score",
+      xp: "XP",
+      result: "Result",
+      won: "Won",
+      lost: "Lost",
+      time: "Time",
+      when: "When",
     },
     quests: {
       eyebrow: "Play now",
@@ -129,6 +156,12 @@ export const en: Messages = {
         gameOver: "Game over",
         gameOverBody: "Time ran out — no XP this round.",
         tryAgain: "Try again",
+        score: "Score {score}",
+        saving: "Saving your score…",
+        saved: "Score saved to your account.",
+        saveFailed: "Could not save this score. Sign in and play again.",
+        tapAnywhere: "Tap anywhere to continue",
+        closingSoon: "This closes on its own",
       },
       chooseGame: "Choose a game",
       bannerAlt: "Odaa Play — Learn. Play. Win. Knowledge about Ethiopia and Oromia.",
@@ -399,7 +432,8 @@ export const en: Messages = {
       region: "Region",
       titleCol: "Title",
       rankNote:
-        "You are ranked #{rank} nationally with {xp} XP — 198 XP behind Sifan Roba.",
+        "You are ranked #{rank} nationally with {xp} XP.",
+      guestRankNote: "Sign in to see your rank and redeem rewards.",
       store: "Reward store",
       redeem: "Redeem",
       locked: "Locked",
@@ -457,28 +491,41 @@ export const en: Messages = {
     },
     ai: {
       eyebrow: "Always on",
-      title: "Aadaa AI Cultural Guide",
+      title: "Odaa AI Cultural Guide",
       intro:
-        "Ask anything about Oromo culture, Afan Oromo language practice or travel planning. Aadaa AI answers around the clock and turns answers into quests.",
+        "Chat with Odaa AI in English, Amharic, or Afaan Oromoo. Ask about Oromo culture, language practice, or travel, then tap a follow-up to keep the conversation going.",
       quickPrompts: "Quick prompts",
-      tapChip: "Tap a chip inside the chat to start instantly.",
+      tapChip: "Tap a prompt to start chatting instantly.",
       trained:
-        "Aadaa AI is trained on material from the official Oromia Culture and Tourism Bureau site, oromiatourism.gov.et.",
+        "Odaa AI is trained on material from the official Oromia Culture and Tourism Bureau site, oromiatourism.gov.et.",
       greeting:
-        "Akkam! I am Aadaa AI. Ask me about the Gada system, facts about Oromia, Sof Umar, or endemic wildlife — as presented by the Oromia Culture and Tourism Bureau.",
-      subtitle: "24/7 cultural & language guide",
-      placeholder: "Ask Aadaa AI anything…",
+        "Akkam! I am Odaa AI. Write in English, Amharic, or Afaan Oromoo and I will reply in the same language. Ask about Gada, Oromia, Sof Umar, wildlife, Irreechaa, coffee, or useful phrases.",
+      subtitle: "Chat in English, Amharic & Afaan Oromoo",
+      placeholder: "Ask Odaa AI in any of the three languages…",
       send: "Send message",
-      open: "Open Aadaa AI guide",
+      open: "Open Odaa AI chat",
       fallback:
-        "Aadaa AI: great question about “{q}”. In Oromo tradition, knowledge travels through the Gadaa councils. Explore the Heritage module for the full story.",
+        "I can help with “{q}”. Try Gada, Oromia facts, Sof Umar, wildlife, Irreechaa, coffee, Bale, Afaan Oromoo phrases, or the games. You can also write in Amharic or Afaan Oromoo.",
+      typing: "Odaa AI is typing…",
+      followUp: "Continue with",
+      replyIn: "Reply in",
+      autoLanguage: "Auto",
+      languageNames: { en: "English", am: "አማርኛ", om: "Afaan Oromoo" },
       prompts: [
+        { id: "hello", text: "Hello Odaa AI" },
         { id: "gada", text: "Tell me about the Gada system" },
         { id: "facts", text: "Facts about Oromia" },
         { id: "sofumar", text: "What is Sof Umar Cave?" },
         { id: "wildlife", text: "Endemic wildlife of Oromia" },
+        { id: "irreechaa", text: "What is Irreechaa?" },
+        { id: "language", text: "Teach me Afaan Oromoo phrases" },
+        { id: "games", text: "How do the games work?" },
+        { id: "coffee", text: "Tell me about Oromia coffee" },
+        { id: "bale", text: "What is special about Bale?" },
       ],
       answers: {
+        hello:
+          "Akkam! Welcome. Ask me anything about Oromo culture, Afaan Oromoo, or travel in Oromia. I can continue in English, Amharic, or Afaan Oromoo — just write in the language you prefer.",
         gada:
           "The Gada system is a system of classes (luba) that succeed each other every eight years in assuming military, economic, political and ritual responsibilities. Each Gada term begins and ends with a formal power-transfer ceremony. UNESCO inscribed it as an indigenous democratic socio-political system. The regional president is elected by Chafe Oromia, the council of state.",
         facts:
@@ -487,6 +534,16 @@ export const en: Messages = {
           "Sof Umar is one of the world’s biggest and most marvelous cave systems, listed by OCTB under Natural Attractions → Caves and tentatively enlisted by UNESCO. Pair it with nearby Bale Mountains National Park — Africa’s great alpine park and home of the Ethiopian wolf and mountain nyala.",
         wildlife:
           "Mammals exclusive to Oromia include the mountain nyala, Bale monkey and giant mole rat. The Ethiopian wolf, Menelik’s bushbuck and gelada are shared with neighbouring regions. Endemic birds include the Liben lark, White-tailed Swallow and Prince Ruspoli’s turaco. Babile Elephant Sanctuary protects elephants in the east.",
+        irreechaa:
+          "Irreechaa is the Oromo thanksgiving festival held by lakes and rivers at the end of the rainy season. People thank Waaqa for the harvest, bless one another, and renew community ties. OCTB lists it among the living cultural festivals of Oromia.",
+        coffee:
+          "Coffee arabica has deep roots in Oromia, especially around Jimma and the historic coffee forests. Buna is more than a drink: the coffee ceremony is a welcome, a conversation, and a sign of respect for guests.",
+        bale:
+          "Bale Mountains National Park is Oromia’s highland treasure. The Sanetti Plateau, Mt. Batu, the Ethiopian wolf, and the mountain nyala make it one of Africa’s great alpine parks. Combine it with Harenna Forest on the southern slopes.",
+        language:
+          "Useful Afaan Oromoo: Akkam? (How are you?), Nagaa (Peace / fine), Galatoomaa (Thank you), Baga nagaan dhuftan (Welcome), Maaloo (Please). Try writing your next question in Afaan Oromoo and I will answer in that language.",
+        games:
+          "Odaa Play has language games, picture games, and trivia. Sign in, open Games, and finish a round to earn XP. Each play shuffles new words, pictures, and questions from the live content.",
       },
     },
 };

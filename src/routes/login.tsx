@@ -1,16 +1,21 @@
-import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { Eye, EyeOff, Phone, Lock } from "lucide-react";
 import { LanguageSwitcher } from "@/components/gadaa/LanguageSwitcher";
 import { OdaaLogo } from "@/components/gadaa/OdaaLogo";
 import { ThemeSwitcher } from "@/components/gadaa/ThemeSwitcher";
-import { signIn } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
+import { signInPlayer } from "@/lib/player-fns";
+import { parseQuestGame, type QuestGameId } from "@/lib/quest-games";
 
 export const Route = createFileRoute("/login")({
   head: () => ({
     meta: [{ title: "Sign in — Odaa Play" }],
   }),
+  validateSearch: (search: Record<string, unknown>): { game?: QuestGameId } => {
+    const game = parseQuestGame(search["game"]);
+    return game ? { game } : {};
+  },
   component: LoginPage,
 });
 
@@ -18,31 +23,31 @@ function LoginPage() {
   const { t } = useI18n();
   const router = useRouter();
   const navigate = useNavigate();
+  const { game } = Route.useSearch();
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
     setBusy(true);
 
-    const result = signIn(phone, password);
+    const result = await signInPlayer({ data: { phone, password } });
     if (!result.ok) {
       setError(t.login.errors[result.error]);
       setBusy(false);
       return;
     }
 
-    void router.invalidate().then(() => {
-      void navigate({ to: "/quests", search: {}, replace: true });
-    });
+    await router.invalidate();
+    await navigate({ to: "/quests", search: game ? { game } : {}, replace: true });
   }
 
   return (
-    <main className="animate-rise mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-4 py-10">
+    <main className="animate-rise mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-10">
       <div className="mb-6 flex items-center justify-center gap-2">
         <LanguageSwitcher variant="pills" />
         <ThemeSwitcher />
@@ -56,7 +61,7 @@ function LoginPage() {
         <p className="mt-2 text-sm text-muted-foreground">{t.login.subtitle}</p>
       </div>
 
-      <form onSubmit={onSubmit} className="glass shadow-panel rounded-3xl p-6 sm:p-8">
+      <form onSubmit={(event) => void onSubmit(event)} className="glass shadow-panel rounded-3xl p-6 sm:p-8">
         <div className="space-y-5">
           <div>
             <label htmlFor="phone" className="text-sm font-medium">
@@ -125,6 +130,11 @@ function LoginPage() {
         </button>
 
         <p className="mt-4 text-center text-[11px] text-muted-foreground">{t.login.newNumber}</p>
+        <p className="mt-3 text-center text-sm">
+          <Link to="/register" search={game ? { game } : {}} className="font-medium text-gold hover:underline">
+            {t.login.createAccount}
+          </Link>
+        </p>
       </form>
     </main>
   );

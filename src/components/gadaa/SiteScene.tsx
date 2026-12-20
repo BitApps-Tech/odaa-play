@@ -1,22 +1,25 @@
 import { useEffect, useState } from "react";
 import { sitePhotos } from "@/lib/site-photos";
-import type { MapSiteType } from "@/lib/oromia-map";
+import { isMapSiteType, type MapSiteType } from "@/lib/oromia-map";
 
 export function SiteScene({
   type,
   className = "h-full w-full",
   title,
+  imageUrl,
 }: {
   type: MapSiteType;
   className?: string;
   title?: string;
+  imageUrl?: string;
 }) {
   const photo = sitePhotos[type];
-  const [src, setSrc] = useState(photo.src);
+  const preferred = imageUrl?.trim() || photo.src;
+  const [src, setSrc] = useState(preferred);
 
   useEffect(() => {
-    setSrc(photo.src);
-  }, [photo.src]);
+    setSrc(preferred);
+  }, [preferred]);
 
   const label = title ?? photo.place;
 
@@ -24,7 +27,7 @@ export function SiteScene({
     <img
       src={src}
       alt={label}
-      title={`${photo.place} — ${photo.credit}`}
+      title={`${label} — ${photo.credit}`}
       className={`block h-full w-full object-cover ${className}`}
       loading="lazy"
       referrerPolicy="no-referrer-when-downgrade"
@@ -33,4 +36,8 @@ export function SiteScene({
       }}
     />
   );
+}
+
+export function sceneType(value: string): MapSiteType {
+  return isMapSiteType(value) ? value : "lake";
 }

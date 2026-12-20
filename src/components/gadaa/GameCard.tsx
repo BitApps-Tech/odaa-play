@@ -10,7 +10,9 @@ import memoryMatchArt from "@/assets/games/memory-match.jpg";
 import triviaArt from "@/assets/games/trivia.jpg";
 import trueFalseArt from "@/assets/games/true-false.jpg";
 import { fill, useI18n } from "@/lib/i18n";
-import { formatClock, gameSeconds, gameXp } from "@/lib/game-clock";
+import { formatClock } from "@/lib/game-clock";
+import { useGameConfig } from "@/lib/play-catalog";
+import { usePlayer } from "@/lib/player-context";
 import type { QuestGameId } from "@/lib/quest-games";
 
 const gameArt: Record<QuestGameId, string> = {
@@ -45,6 +47,8 @@ export function GameCard({
   blurb: string;
 }) {
   const { t } = useI18n();
+  const config = useGameConfig(id);
+  const player = usePlayer();
   const cardRef = useRef<HTMLAnchorElement>(null);
 
   function onMove(event: React.MouseEvent<HTMLAnchorElement>) {
@@ -71,7 +75,7 @@ export function GameCard({
   return (
     <Link
       ref={cardRef}
-      to="/quests"
+      to={player ? "/quests" : "/login"}
       search={{ game: id }}
       onMouseMove={onMove}
       onMouseLeave={onLeave}
@@ -89,11 +93,11 @@ export function GameCard({
         <span className="mb-3 flex flex-wrap gap-2">
           <span className="inline-flex items-center gap-1 rounded-full bg-background/70 px-2.5 py-1 text-[10px] font-semibold text-gold backdrop-blur-md">
             <Sparkles className="h-3 w-3" />
-            {fill(t.quests.timer.xp, { xp: gameXp[id] })}
+            {fill(t.quests.timer.xp, { xp: config.winXp })}
           </span>
           <span className="inline-flex items-center gap-1 rounded-full bg-background/70 px-2.5 py-1 text-[10px] font-semibold backdrop-blur-md">
             <Clock className="h-3 w-3 text-primary" />
-            {formatClock(gameSeconds[id])}
+            {formatClock(config.timerSeconds)}
           </span>
         </span>
         <h3 className="font-display text-2xl font-bold leading-tight">{title}</h3>

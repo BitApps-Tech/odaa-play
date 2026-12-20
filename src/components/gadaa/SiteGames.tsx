@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { Sparkles } from "lucide-react";
 import { MemoryMatch } from "./MemoryMatch";
 import { PicturePick } from "./PicturePick";
@@ -14,6 +15,7 @@ import {
   typeChoices,
   zoneChoices,
 } from "@/lib/site-games";
+import { usePlayer } from "@/lib/player-context";
 
 const tabs = ["quiz", "puzzle", "pictures", "memory"] as const;
 type Tab = (typeof tabs)[number];
@@ -21,6 +23,7 @@ type Tab = (typeof tabs)[number];
 export function SiteGames({ site }: { site: MapSite }) {
   const { t } = useI18n();
   const g = t.map.games;
+  const player = usePlayer();
   const [tab, setTab] = useState<Tab>("quiz");
   const [typeChoice, setTypeChoice] = useState<number | null>(null);
   const [zoneChoice, setZoneChoice] = useState<number | null>(null);
@@ -40,6 +43,22 @@ export function SiteGames({ site }: { site: MapSite }) {
     if (state === "right") return "bg-gold/20 text-gold ring-1 ring-gold/60";
     if (state === "wrong") return "bg-primary/20 ring-1 ring-primary/60";
     return "bg-background/60 hover:bg-accent";
+  }
+
+  if (!player) {
+    return (
+      <div className="mt-6">
+        <p className="text-xs font-semibold tracking-[0.16em] text-gold uppercase">{g.title}</p>
+        <h3 className="mt-1 text-lg font-bold">{fill(g.forSite, { name: site.name })}</h3>
+        <p className="mt-1 text-sm text-muted-foreground">{g.intro}</p>
+        <Link
+          to="/login"
+          className="mt-4 inline-flex rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
+        >
+          {t.nav.signIn}
+        </Link>
+      </div>
+    );
   }
 
   return (

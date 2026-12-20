@@ -9,14 +9,18 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 
 import { AadaaWidget } from "@/components/gadaa/AadaaAI";
 import { Header } from "@/components/gadaa/Header";
 import { OdaaLogo } from "@/components/gadaa/OdaaLogo";
-import { AUTH_EVENT, readBrowserSessionPhone } from "@/lib/auth";
+import { SiteFooter } from "@/components/gadaa/SiteFooter";
+import { PlayerProvider } from "@/lib/player-context";
 import { LanguageProvider, useI18n } from "@/lib/i18n";
+import { SiteStatusProvider } from "@/lib/site-status";
 import { THEME_BOOTSTRAP, ThemeProvider } from "@/lib/theme";
+import { getPlayerSession, getSiteStatus } from "@/lib/player-fns";
+import { parseQuestGame } from "@/lib/quest-games";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
@@ -79,6 +83,14 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  beforeLoad: async ({ location }) => {
+    const status = await getSiteStatus();
+    if (location.pathname.startsWith("/admin")) {
+      return { player: null, status };
+    }
+    const player = await getPlayerSession();
+    return { player, status };
+  },
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -133,47 +145,65 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
-function AuthSplash() {
+function MaintenanceScreen() {
   const { t } = useI18n();
   return (
-    <div className="grid min-h-screen place-items-center px-4">
-      <div className="text-center">
-        <OdaaLogo className="mx-auto h-36 w-32" />
-        <p className="mt-4 text-sm text-muted-foreground">{t.brand.opening}</p>
+    <div className="flex min-h-screen flex-col">
+      <div className="grid flex-1 place-items-center px-4">
+        <div className="max-w-md text-center">
+          <OdaaLogo className="mx-auto h-36 w-32" />
+          <h1 className="mt-4 text-xl font-semibold">{t.common.maintenanceTitle}</h1>
+          <p className="mt-2 text-sm text-muted-foreground">{t.common.maintenanceBody}</p>
+        </div>
       </div>
+      <SiteFooter />
     </div>
   );
 }
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const { player, status } = Route.useRouteContext();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const isLogin = pathname === "/login";
-  const [sessionPhone, setSessionPhone] = useState<string | null | undefined>(undefined);
-
-  useEffect(() => {
-    const sync = () => setSessionPhone(readBrowserSessionPhone());
-    sync();
-    window.addEventListener(AUTH_EVENT, sync);
-    return () => window.removeEventListener(AUTH_EVENT, sync);
-  }, [pathname]);
+  const search = useRouterState({ select: (s) => s.location.search }) as { game?: unknown };
+  const pendingGame = parseQuestGame(search.game);
+  const isAdmin = pathname.startsWith("/admin");
+  const isAuthPage = pathname === "/login" || pathname === "/register";
 
   let content: ReactNode;
-  if (isLogin) {
-    content = sessionPhone ? <Navigate to="/quests" search={{}} replace /> : <Outlet />;
-  } else if (sessionPhone === undefined) {
-    content = <AuthSplash />;
-  } else if (sessionPhone) {
-    content = (
-      <>
-        <Header />
-        <Outlet />
-        <AadaaWidget />
-      </>
+  if (isAdmin) {
+    content = <Outlet />;
+  } else if (status.maintenance) {
+    content = <MaintenanceScreen />;
+  } else if (isAuthPage) {
+    content = player ? (
+      <Navigate to="/quests" search={pendingGame ? { game: pendingGame } : {}} replace />
+    ) : (
+      <div className="flex min-h-screen flex-col">
+        <div className="flex flex-1 flex-col">
+          <Outlet />
+        </div>
+        <SiteFooter />
+      </div>
     );
   } else {
-    content = <Navigate to="/login" replace />;
+    content = (
+      <div className="flex min-h-screen flex-col">
+        <Header />
+        <div className="flex-1">
+          <Outlet />
+        </div>
+        <SiteFooter />
+        <AadaaWidget />
+      </div>
+    );
   }
 
-  return <QueryClientProvider client={queryClient}>{content}</QueryClientProvider>;
+  return (
+    <QueryClientProvider client={queryClient}>
+      <SiteStatusProvider status={status}>
+        <PlayerProvider player={player}>{content}</PlayerProvider>
+      </SiteStatusProvider>
+    </QueryClientProvider>
+  );
 }

@@ -2,13 +2,15 @@ import { useMemo, useState } from "react";
 import { RotateCcw } from "lucide-react";
 import { GameRound } from "./GameRound";
 import { fill, useI18n } from "@/lib/i18n";
+import { usePlayCatalog, useGameConfig } from "@/lib/play-catalog";
+import { difficultyNumber, useRoundSeed } from "@/lib/play-round";
 import {
   cellsKey,
   lineCells,
   makeWordSearch,
+  pickSearchWords,
   WORD_SEARCH_SIZE,
   WORD_SEARCH_WORDS,
-  WORD_SEARCH_XP,
   type WordCell,
 } from "@/lib/word-search";
 
@@ -32,13 +34,24 @@ function samePath(a: WordCell[], b: WordCell[]) {
 export function WordSearch() {
   const { t } = useI18n();
   const g = t.quests.wordSearch;
-  const [seed, setSeed] = useState(0);
-  const puzzle = useMemo(() => makeWordSearch(`afaan-search-${seed}`), [seed]);
+  const catalog = usePlayCatalog();
+  const config = useGameConfig("search");
+  const size = catalog?.settings.wordSearchSize ?? WORD_SEARCH_SIZE;
+  const wordList = useMemo(
+    () => (catalog?.wordSearchWords.length ? catalog.wordSearchWords : [...WORD_SEARCH_WORDS]),
+    [catalog],
+  );
+  const { seed, reroll } = useRoundSeed("search");
+  const roundWords = useMemo(
+    () => pickSearchWords(wordList, size, seed, difficultyNumber(config.difficulty, "wordCount", 8)),
+    [wordList, size, seed, config.difficulty],
+  );
+  const puzzle = useMemo(() => makeWordSearch(`afaan-search-${seed}`, size, roundWords), [seed, size, roundWords]);
   const [found, setFound] = useState<string[]>([]);
   const [drag, setDrag] = useState<{ start: WordCell; end: WordCell } | null>(null);
 
   const selecting = drag ? lineCells(drag.start, drag.end) : null;
-  const words = WORD_SEARCH_WORDS.filter((word) => puzzle.placed.some((item) => item.word === word));
+  const words = roundWords.filter((word) => puzzle.placed.some((item) => item.word === word));
   const won = found.length === puzzle.placed.length && puzzle.placed.length > 0;
 
   function cellFromPoint(x: number, y: number): WordCell | null {
@@ -79,20 +92,20 @@ export function WordSearch() {
   }
 
   function reset() {
-    setSeed((n) => n + 1);
+    reroll();
     setFound([]);
     setDrag(null);
   }
 
   return (
-    <GameRound id="search" won={won} xp={WORD_SEARCH_XP} onReset={reset}>
+    <GameRound id="search" won={won} xp={config.winXp} score={found.length} onReset={reset}>
     <section className="mx-auto max-w-lg">
       <p className="text-sm text-muted-foreground">{g.intro}</p>
 
       <div className="mt-4 grid gap-4 sm:grid-cols-[minmax(0,1fr)_10rem]">
         <div className="glass rounded-2xl p-3 sm:p-4">
           <div className="relative mx-auto aspect-square w-full max-w-[20rem]">
-            <svg viewBox={`0 0 ${WORD_SEARCH_SIZE} ${WORD_SEARCH_SIZE}`} className="pointer-events-none absolute inset-0">
+            <svg viewBox={`0 0 ${size} ${size}`} className="pointer-events-none absolute inset-0">
               {puzzle.placed.map((word, i) => {
                 if (!found.includes(word.word)) return null;
                 const start = word.cells[0];
@@ -125,7 +138,7 @@ export function WordSearch() {
             </svg>
             <div
               className="absolute inset-0 grid"
-              style={{ gridTemplateColumns: `repeat(${WORD_SEARCH_SIZE}, minmax(0, 1fr))` }}
+              style={{ gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))` }}
             >
               {puzzle.letters.flatMap((row, r) =>
                 row.map((letter, c) => (

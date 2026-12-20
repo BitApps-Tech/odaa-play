@@ -64,7 +64,7 @@ function canPlace(grid: (string | null)[][], word: string, r: number, c: number,
   for (let i = 0; i < word.length; i++) {
     const rr = r + dr * i;
     const cc = c + dc * i;
-    if (rr < 0 || cc < 0 || rr >= WORD_SEARCH_SIZE || cc >= WORD_SEARCH_SIZE) return false;
+    if (rr < 0 || cc < 0 || rr >= grid.length || cc >= grid.length) return false;
     const existing = grid[rr]?.[cc];
     const letter = word[i];
     if (existing && existing !== letter) return false;
@@ -86,12 +86,28 @@ function placeWord(grid: (string | null)[][], word: string, r: number, c: number
   return cells;
 }
 
-export function makeWordSearch(seed = "afaan-search") {
+export function pickSearchWords(
+  list: readonly string[],
+  size: number,
+  seed: string,
+  count = 8,
+) {
+  const fit = list.filter((word) => word.length >= 3 && word.length <= size);
+  const pool = fit.length ? fit : [...list];
+  const shuffled = seededShuffle(pool, seed);
+  return shuffled.slice(0, Math.min(count, shuffled.length));
+}
+
+export function makeWordSearch(
+  seed = "afaan-search",
+  size = WORD_SEARCH_SIZE,
+  list: readonly string[] = WORD_SEARCH_WORDS,
+) {
   const next = rng(seed);
-  const grid: (string | null)[][] = Array.from({ length: WORD_SEARCH_SIZE }, () =>
-    Array.from({ length: WORD_SEARCH_SIZE }, () => null),
+  const grid: (string | null)[][] = Array.from({ length: size }, () =>
+    Array.from({ length: size }, () => null),
   );
-  const words = seededShuffle([...WORD_SEARCH_WORDS], seed).sort((a, b) => b.length - a.length);
+  const words = seededShuffle([...list], seed).sort((a, b) => b.length - a.length);
   const placed: PlacedWord[] = [];
 
   for (const word of words) {
@@ -100,16 +116,16 @@ export function makeWordSearch(seed = "afaan-search") {
     for (let attempt = 0; attempt < 80 && !done; attempt++) {
       const dir = dirs[attempt % dirs.length];
       if (!dir) continue;
-      const r = Math.floor(next() * WORD_SEARCH_SIZE);
-      const c = Math.floor(next() * WORD_SEARCH_SIZE);
+      const r = Math.floor(next() * size);
+      const c = Math.floor(next() * size);
       if (!canPlace(grid, word, r, c, dir.dr, dir.dc)) continue;
       placed.push({ word, cells: placeWord(grid, word, r, c, dir.dr, dir.dc) });
       done = true;
     }
   }
 
-  const letters = Array.from({ length: WORD_SEARCH_SIZE }, (_, r) =>
-    Array.from({ length: WORD_SEARCH_SIZE }, (_, c) => {
+  const letters = Array.from({ length: size }, (_, r) =>
+    Array.from({ length: size }, (_, c) => {
       const filled = grid[r]?.[c];
       if (filled) return filled;
       return WORD_SEARCH_LETTERS[Math.floor(next() * WORD_SEARCH_LETTERS.length)] ?? "A";

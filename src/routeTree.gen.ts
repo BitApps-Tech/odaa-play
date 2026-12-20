@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AiGuideRouteImport } from './routes/ai-guide'
 import { Route as HeritageRouteImport } from './routes/heritage'
 import { Route as LeaderboardRouteImport } from './routes/leaderboard'
@@ -17,10 +18,28 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as MapRouteImport } from './routes/map'
 import { Route as ProgressRouteImport } from './routes/progress'
 import { Route as QuestsRouteImport } from './routes/quests'
+import { Route as RegisterRouteImport } from './routes/register'
+import { Route as AdminIndexRouteImport } from './routes/admin/index'
+import { Route as AdminAuditRouteImport } from './routes/admin/audit'
+import { Route as AdminContentRouteImport } from './routes/admin/content'
+import { Route as AdminGamesRouteImport } from './routes/admin/games'
+import { Route as AdminLeaderboardRouteImport } from './routes/admin/leaderboard'
+import { Route as AdminLoginRouteImport } from './routes/admin/login'
+import { Route as AdminPlayersRouteImport } from './routes/admin/players'
+import { Route as AdminPrizesRouteImport } from './routes/admin/prizes'
+import { Route as AdminRewardsRouteImport } from './routes/admin/rewards'
+import { Route as AdminSettingsRouteImport } from './routes/admin/settings'
+import { Route as AdminGamesIndexRouteImport } from './routes/admin/games.index'
+import { Route as AdminGamesGameIdRouteImport } from './routes/admin/games.$gameId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AiGuideRoute = AiGuideRouteImport.update({
@@ -58,9 +77,75 @@ const QuestsRoute = QuestsRouteImport.update({
   path: '/quests',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RegisterRoute = RegisterRouteImport.update({
+  id: '/register',
+  path: '/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAuditRoute = AdminAuditRouteImport.update({
+  id: '/audit',
+  path: '/audit',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminContentRoute = AdminContentRouteImport.update({
+  id: '/content',
+  path: '/content',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminGamesRoute = AdminGamesRouteImport.update({
+  id: '/games',
+  path: '/games',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminLeaderboardRoute = AdminLeaderboardRouteImport.update({
+  id: '/leaderboard',
+  path: '/leaderboard',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminLoginRoute = AdminLoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPlayersRoute = AdminPlayersRouteImport.update({
+  id: '/players',
+  path: '/players',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPrizesRoute = AdminPrizesRouteImport.update({
+  id: '/prizes',
+  path: '/prizes',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminRewardsRoute = AdminRewardsRouteImport.update({
+  id: '/rewards',
+  path: '/rewards',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSettingsRoute = AdminSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminGamesIndexRoute = AdminGamesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminGamesRoute,
+} as any)
+const AdminGamesGameIdRoute = AdminGamesGameIdRouteImport.update({
+  id: '/$gameId',
+  path: '/$gameId',
+  getParentRoute: () => AdminGamesRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/ai-guide': typeof AiGuideRoute
   '/heritage': typeof HeritageRoute
   '/leaderboard': typeof LeaderboardRoute
@@ -68,6 +153,19 @@ export interface FileRoutesByFullPath {
   '/map': typeof MapRoute
   '/progress': typeof ProgressRoute
   '/quests': typeof QuestsRoute
+  '/register': typeof RegisterRoute
+  '/admin/audit': typeof AdminAuditRoute
+  '/admin/content': typeof AdminContentRoute
+  '/admin/games': typeof AdminGamesRouteWithChildren
+  '/admin/leaderboard': typeof AdminLeaderboardRoute
+  '/admin/login': typeof AdminLoginRoute
+  '/admin/players': typeof AdminPlayersRoute
+  '/admin/prizes': typeof AdminPrizesRoute
+  '/admin/rewards': typeof AdminRewardsRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/': typeof AdminIndexRoute
+  '/admin/games/$gameId': typeof AdminGamesGameIdRoute
+  '/admin/games/': typeof AdminGamesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -78,10 +176,23 @@ export interface FileRoutesByTo {
   '/map': typeof MapRoute
   '/progress': typeof ProgressRoute
   '/quests': typeof QuestsRoute
+  '/register': typeof RegisterRoute
+  '/admin/audit': typeof AdminAuditRoute
+  '/admin/content': typeof AdminContentRoute
+  '/admin/leaderboard': typeof AdminLeaderboardRoute
+  '/admin/login': typeof AdminLoginRoute
+  '/admin/players': typeof AdminPlayersRoute
+  '/admin/prizes': typeof AdminPrizesRoute
+  '/admin/rewards': typeof AdminRewardsRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin': typeof AdminIndexRoute
+  '/admin/games/$gameId': typeof AdminGamesGameIdRoute
+  '/admin/games': typeof AdminGamesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/ai-guide': typeof AiGuideRoute
   '/heritage': typeof HeritageRoute
   '/leaderboard': typeof LeaderboardRoute
@@ -89,11 +200,25 @@ export interface FileRoutesById {
   '/map': typeof MapRoute
   '/progress': typeof ProgressRoute
   '/quests': typeof QuestsRoute
+  '/register': typeof RegisterRoute
+  '/admin/audit': typeof AdminAuditRoute
+  '/admin/content': typeof AdminContentRoute
+  '/admin/games': typeof AdminGamesRouteWithChildren
+  '/admin/leaderboard': typeof AdminLeaderboardRoute
+  '/admin/login': typeof AdminLoginRoute
+  '/admin/players': typeof AdminPlayersRoute
+  '/admin/prizes': typeof AdminPrizesRoute
+  '/admin/rewards': typeof AdminRewardsRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/': typeof AdminIndexRoute
+  '/admin/games/$gameId': typeof AdminGamesGameIdRoute
+  '/admin/games/': typeof AdminGamesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/ai-guide'
     | '/heritage'
     | '/leaderboard'
@@ -101,6 +226,19 @@ export interface FileRouteTypes {
     | '/map'
     | '/progress'
     | '/quests'
+    | '/register'
+    | '/admin/audit'
+    | '/admin/content'
+    | '/admin/games'
+    | '/admin/leaderboard'
+    | '/admin/login'
+    | '/admin/players'
+    | '/admin/prizes'
+    | '/admin/rewards'
+    | '/admin/settings'
+    | '/admin/'
+    | '/admin/games/$gameId'
+    | '/admin/games/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -111,9 +249,22 @@ export interface FileRouteTypes {
     | '/map'
     | '/progress'
     | '/quests'
+    | '/register'
+    | '/admin/audit'
+    | '/admin/content'
+    | '/admin/leaderboard'
+    | '/admin/login'
+    | '/admin/players'
+    | '/admin/prizes'
+    | '/admin/rewards'
+    | '/admin/settings'
+    | '/admin'
+    | '/admin/games/$gameId'
+    | '/admin/games'
   id:
     | '__root__'
     | '/'
+    | '/admin'
     | '/ai-guide'
     | '/heritage'
     | '/leaderboard'
@@ -121,10 +272,24 @@ export interface FileRouteTypes {
     | '/map'
     | '/progress'
     | '/quests'
+    | '/register'
+    | '/admin/audit'
+    | '/admin/content'
+    | '/admin/games'
+    | '/admin/leaderboard'
+    | '/admin/login'
+    | '/admin/players'
+    | '/admin/prizes'
+    | '/admin/rewards'
+    | '/admin/settings'
+    | '/admin/'
+    | '/admin/games/$gameId'
+    | '/admin/games/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRouteWithChildren
   AiGuideRoute: typeof AiGuideRoute
   HeritageRoute: typeof HeritageRoute
   LeaderboardRoute: typeof LeaderboardRoute
@@ -132,6 +297,7 @@ export interface RootRouteChildren {
   MapRoute: typeof MapRoute
   ProgressRoute: typeof ProgressRoute
   QuestsRoute: typeof QuestsRoute
+  RegisterRoute: typeof RegisterRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -141,6 +307,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ai-guide': {
@@ -192,11 +365,145 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof QuestsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/register': {
+      id: '/register'
+      path: '/register'
+      fullPath: '/register'
+      preLoaderRoute: typeof RegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/audit': {
+      id: '/admin/audit'
+      path: '/audit'
+      fullPath: '/admin/audit'
+      preLoaderRoute: typeof AdminAuditRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/content': {
+      id: '/admin/content'
+      path: '/content'
+      fullPath: '/admin/content'
+      preLoaderRoute: typeof AdminContentRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/games': {
+      id: '/admin/games'
+      path: '/games'
+      fullPath: '/admin/games'
+      preLoaderRoute: typeof AdminGamesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/leaderboard': {
+      id: '/admin/leaderboard'
+      path: '/leaderboard'
+      fullPath: '/admin/leaderboard'
+      preLoaderRoute: typeof AdminLeaderboardRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/login': {
+      id: '/admin/login'
+      path: '/login'
+      fullPath: '/admin/login'
+      preLoaderRoute: typeof AdminLoginRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/players': {
+      id: '/admin/players'
+      path: '/players'
+      fullPath: '/admin/players'
+      preLoaderRoute: typeof AdminPlayersRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/prizes': {
+      id: '/admin/prizes'
+      path: '/prizes'
+      fullPath: '/admin/prizes'
+      preLoaderRoute: typeof AdminPrizesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/rewards': {
+      id: '/admin/rewards'
+      path: '/rewards'
+      fullPath: '/admin/rewards'
+      preLoaderRoute: typeof AdminRewardsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/settings': {
+      id: '/admin/settings'
+      path: '/settings'
+      fullPath: '/admin/settings'
+      preLoaderRoute: typeof AdminSettingsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/games/': {
+      id: '/admin/games/'
+      path: '/'
+      fullPath: '/admin/games/'
+      preLoaderRoute: typeof AdminGamesIndexRouteImport
+      parentRoute: typeof AdminGamesRoute
+    }
+    '/admin/games/$gameId': {
+      id: '/admin/games/$gameId'
+      path: '/$gameId'
+      fullPath: '/admin/games/$gameId'
+      preLoaderRoute: typeof AdminGamesGameIdRouteImport
+      parentRoute: typeof AdminGamesRoute
+    }
   }
 }
 
+interface AdminGamesRouteChildren {
+  AdminGamesGameIdRoute: typeof AdminGamesGameIdRoute
+  AdminGamesIndexRoute: typeof AdminGamesIndexRoute
+}
+
+const AdminGamesRouteChildren: AdminGamesRouteChildren = {
+  AdminGamesGameIdRoute: AdminGamesGameIdRoute,
+  AdminGamesIndexRoute: AdminGamesIndexRoute,
+}
+
+const AdminGamesRouteWithChildren = AdminGamesRoute._addFileChildren(
+  AdminGamesRouteChildren,
+)
+
+interface AdminRouteChildren {
+  AdminAuditRoute: typeof AdminAuditRoute
+  AdminContentRoute: typeof AdminContentRoute
+  AdminGamesRoute: typeof AdminGamesRouteWithChildren
+  AdminLeaderboardRoute: typeof AdminLeaderboardRoute
+  AdminLoginRoute: typeof AdminLoginRoute
+  AdminPlayersRoute: typeof AdminPlayersRoute
+  AdminPrizesRoute: typeof AdminPrizesRoute
+  AdminRewardsRoute: typeof AdminRewardsRoute
+  AdminSettingsRoute: typeof AdminSettingsRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminAuditRoute: AdminAuditRoute,
+  AdminContentRoute: AdminContentRoute,
+  AdminGamesRoute: AdminGamesRouteWithChildren,
+  AdminLeaderboardRoute: AdminLeaderboardRoute,
+  AdminLoginRoute: AdminLoginRoute,
+  AdminPlayersRoute: AdminPlayersRoute,
+  AdminPrizesRoute: AdminPrizesRoute,
+  AdminRewardsRoute: AdminRewardsRoute,
+  AdminSettingsRoute: AdminSettingsRoute,
+  AdminIndexRoute: AdminIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRouteWithChildren,
   AiGuideRoute: AiGuideRoute,
   HeritageRoute: HeritageRoute,
   LeaderboardRoute: LeaderboardRoute,
@@ -204,6 +511,7 @@ const rootRouteChildren: RootRouteChildren = {
   MapRoute: MapRoute,
   ProgressRoute: ProgressRoute,
   QuestsRoute: QuestsRoute,
+  RegisterRoute: RegisterRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

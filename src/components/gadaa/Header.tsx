@@ -6,6 +6,7 @@ import { LanguageSwitcher } from "./LanguageSwitcher";
 import { OdaaLogo } from "./OdaaLogo";
 import { ThemeSwitcher } from "./ThemeSwitcher";
 import { useI18n } from "@/lib/i18n";
+import { useSiteStatus } from "@/lib/site-status";
 
 const linkKeys = [
   { to: "/quests", key: "quests" },
@@ -16,6 +17,7 @@ const linkKeys = [
 
 export function Header() {
   const { t } = useI18n();
+  const status = useSiteStatus();
   const [open, setOpen] = useState(false);
 
   return (
@@ -35,7 +37,7 @@ export function Header() {
                 {t.brand.name}
               </span>
               <span className="block truncate text-[10px] tracking-[0.16em] text-primary uppercase sm:text-[11px]">
-                {t.brand.slogan}
+                {status.slogan || t.brand.slogan}
               </span>
             </span>
           </Link>
@@ -45,7 +47,7 @@ export function Header() {
               <Link
                 key={l.to}
                 to={l.to}
-                search={l.to === "/quests" ? {} : undefined}
+                {...(l.to === "/quests" ? { search: {} } : {})}
                 activeOptions={{ exact: l.to === "/quests" }}
                 activeProps={{
                   className:
@@ -78,7 +80,7 @@ export function Header() {
               <Link
                 key={l.to}
                 to={l.to}
-                search={l.to === "/quests" ? {} : undefined}
+                {...(l.to === "/quests" ? { search: {} } : {})}
                 onClick={() => setOpen(false)}
                 activeOptions={{ exact: l.to === "/quests" }}
                 activeProps={{ className: "bg-primary/15 text-foreground" }}

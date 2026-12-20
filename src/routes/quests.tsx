@@ -1,5 +1,5 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft,
   BookOpen,
@@ -16,14 +16,19 @@ import { GameCard } from "@/components/gadaa/GameCard";
 import { GamesBanner } from "@/components/gadaa/GamesBanner";
 import { GameRound } from "@/components/gadaa/GameRound";
 import { WordSearch } from "@/components/gadaa/WordSearch";
-import { puzzles, trivia } from "@/lib/gadaa-data";
 import { useI18n } from "@/lib/i18n";
+import { PlayCatalogProvider, useGameConfig, usePlayCatalog } from "@/lib/play-catalog";
+import { usePlayer } from "@/lib/player-context";
+import { localized, type PlayCatalog } from "@/lib/play-types";
+import { difficultyNumber, pickRound, useRoundSeed } from "@/lib/play-round";
+import { seededShuffle } from "@/lib/site-games";
 import {
   parseQuestGame,
   questCategories,
   type QuestCategoryId,
   type QuestGameId,
 } from "@/lib/quest-games";
+import { getPlayCatalog } from "@/lib/player-fns";
 
 export const Route = createFileRoute("/quests")({
   head: () => ({
@@ -33,6 +38,7 @@ export const Route = createFileRoute("/quests")({
     const game = parseQuestGame(search["game"]);
     return game ? { game } : {};
   },
+  loader: () => getPlayCatalog(),
   component: Quests,
 });
 
@@ -61,7 +67,7 @@ function WordBuilder({
   resetLabel,
   onSolved,
 }: {
-  p: (typeof puzzles)[number];
+  p: PlayCatalog["wordPuzzles"][number];
   prompt: string;
   tapTiles: string;
   solvedLabel: string;
@@ -69,9 +75,9 @@ function WordBuilder({
   onSolved: (solved: boolean) => void;
 }) {
   const [picked, setPicked] = useState<string[]>([]);
-  const built = picked.join(p.scrambled.some((s) => s.length > 4) ? " " : "");
+  const built = picked.join(p.tiles.some((s) => s.length > 4) ? " " : "");
   const solved = built.replace(/\s+/g, "") === p.answer.replace(/\s+/g, "");
-  const pool = p.scrambled.filter((s) => !picked.includes(s));
+  const pool = p.tiles.filter((s) => !picked.includes(s));
 
   useEffect(() => {
     onSolved(solved);
@@ -120,28 +126,36 @@ function WordBuilder({
 }
 
 function WordGames() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const catalog = usePlayCatalog();
+  const config = useGameConfig("words");
+  const puzzles = catalog?.wordPuzzles ?? [];
+  const { seed, reroll } = useRoundSeed("words");
   const [tick, setTick] = useState(0);
   const [done, setDone] = useState<Record<string, boolean>>({});
-  const won = puzzles.every((p) => done[p.id]);
-  const xp = puzzles.reduce((sum, p) => sum + p.xp, 0);
+  const round = useMemoPuzzles(puzzles, seed, difficultyNumber(config.difficulty, "roundSize", 4));
+  const won = round.length > 0 && round.every((p) => done[p.id]);
+  const score = round.filter((p) => done[p.id]).length;
+  const xp = round.reduce((sum, p) => sum + p.xp, 0) || config.winXp;
 
   return (
     <GameRound
       id="words"
       won={won}
       xp={xp}
+      score={score}
       onReset={() => {
         setDone({});
         setTick((n) => n + 1);
+        reroll();
       }}
     >
       <div className="grid gap-5 md:grid-cols-2">
-        {puzzles.map((p) => (
+        {round.map((p) => (
           <WordBuilder
-            key={`${p.id}-${tick}`}
+            key={`${p.id}-${tick}-${seed}`}
             p={p}
-            prompt={t.quests.puzzles[p.id] ?? p.id}
+            prompt={localized(locale, p.promptEn, p.promptOm, p.promptAm)}
             tapTiles={t.quests.tapTiles}
             solvedLabel={t.quests.solved}
             resetLabel={t.quests.reset}
@@ -155,46 +169,90 @@ function WordGames() {
   );
 }
 
+function useMemoPuzzles(
+  puzzles: PlayCatalog["wordPuzzles"],
+  seed: string,
+  count: number,
+) {
+  return useMemo(
+    () =>
+      pickRound(puzzles, count, seed).map((puzzle) => ({
+        ...puzzle,
+        tiles: seededShuffle(puzzle.tiles, `${seed}-${puzzle.id}`),
+      })),
+    [puzzles, seed, count],
+  );
+}
+
 function Trivia() {
-  const { t } = useI18n();
+  const { locale } = useI18n();
+  const catalog = usePlayCatalog();
+  const items = catalog?.trivia ?? [];
+  const config = useGameConfig("trivia");
+  const { seed, reroll } = useRoundSeed("trivia");
+  const round = useMemo(() => {
+    const picked = pickRound(items, difficultyNumber(config.difficulty, "roundSize", 6), seed);
+    return picked.map((item) => {
+      const order = seededShuffle([0, 1, 2], `${seed}-opt-${item.id}`);
+      return {
+        ...item,
+        optionsEn: order.map((index) => item.optionsEn[index] ?? "") as [string, string, string],
+        optionsOm: order.map((index) => item.optionsOm[index] ?? "") as [string, string, string],
+        optionsAm: order.map((index) => item.optionsAm[index] ?? "") as [string, string, string],
+        answer: order.indexOf(item.answer),
+      };
+    });
+  }, [config.difficulty, items, seed]);
   const [answers, setAnswers] = useState<Record<number, number>>({});
-  const categories = [...new Set(t.quests.triviaItems.map((item) => item.category))];
-  const won = t.quests.triviaItems.every((_, i) => answers[i] !== undefined);
-  const xp = t.quests.triviaItems.reduce((sum, _, i) => sum + (answers[i] === trivia[i]?.answer ? 10 : 0), 0);
+  const categories = [...new Set(round.map((item) => localized(locale, item.categoryEn, item.categoryOm, item.categoryAm)))];
+  const won = round.length > 0 && round.every((item) => answers[item.id] !== undefined);
+  const score = round.reduce((sum, item) => sum + (answers[item.id] === item.answer ? 1 : 0), 0);
+  const xp = score * 10;
 
   return (
-    <GameRound id="trivia" won={won} xp={xp} onReset={() => setAnswers({})}>
+    <GameRound
+      id="trivia"
+      won={won}
+      xp={xp}
+      score={score}
+      onReset={() => {
+        setAnswers({});
+        reroll();
+      }}
+    >
     <div className="space-y-8">
       {categories.map((category) => {
-        const items = t.quests.triviaItems
-          .map((item, i) => ({ item, i }))
-          .filter(({ item }) => item.category === category);
+        const grouped = round.filter(
+          (item) => localized(locale, item.categoryEn, item.categoryOm, item.categoryAm) === category,
+        );
         return (
           <div key={category}>
             <h3 className="mb-4 text-xs font-semibold tracking-[0.16em] text-gold uppercase">
               {category}
             </h3>
             <div className="grid gap-5 lg:grid-cols-3">
-              {items.map(({ item, i }) => {
-                const chosen = answers[i];
-                const answer = trivia[i]?.answer;
+              {grouped.map((item) => {
+                const chosen = answers[item.id];
+                const options =
+                  locale === "om" ? item.optionsOm : locale === "am" ? item.optionsAm : item.optionsEn;
+                const question = localized(locale, item.questionEn, item.questionOm, item.questionAm);
                 return (
-                  <div key={item.question} className="glass rounded-2xl p-5">
-                    <p className="font-display text-sm font-bold">{item.question}</p>
+                  <div key={item.id} className="glass rounded-2xl p-5">
+                    <p className="font-display text-sm font-bold">{question}</p>
                     <div className="mt-4 grid gap-2">
-                      {item.options.map((o, oi) => {
+                      {options.map((o, oi) => {
                         const state =
                           chosen === undefined
                             ? "idle"
-                            : oi === answer
+                            : oi === item.answer
                               ? "right"
                               : oi === chosen
                                 ? "wrong"
                                 : "idle";
                         return (
                           <button
-                            key={o}
-                            onClick={() => setAnswers((a) => ({ ...a, [i]: oi }))}
+                            key={`${item.id}-${o}`}
+                            onClick={() => setAnswers((a) => ({ ...a, [item.id]: oi }))}
                             className={`rounded-xl px-3.5 py-2.5 text-left text-sm transition-colors ${
                               state === "right"
                                 ? "bg-gold/20 text-gold ring-1 ring-gold/60"
@@ -222,11 +280,15 @@ function Trivia() {
 
 function GamePicker() {
   const { t } = useI18n();
+  const catalog = usePlayCatalog();
+  const enabled = new Set((catalog?.games ?? []).filter((game) => game.enabled).map((game) => game.id));
 
   return (
     <div className="space-y-10">
       <h2 className="text-xl font-bold">{t.quests.chooseGame}</h2>
       {questCategories.map((category) => {
+        const games = category.games.filter((id) => enabled.size === 0 || enabled.has(id));
+        if (games.length === 0) return null;
         const CategoryIcon = categoryIcons[category.id];
         return (
           <section key={category.id}>
@@ -252,7 +314,7 @@ function GamePicker() {
                   : "grid gap-4 md:grid-cols-2"
               }
             >
-              {category.games.map((id) => (
+              {games.map((id) => (
                 <GameCard key={id} id={id} title={gameTitle(t, id)} blurb={t.quests.gameBlurbs[id]} />
               ))}
             </div>
@@ -265,45 +327,55 @@ function GamePicker() {
 
 function Quests() {
   const { t } = useI18n();
+  const catalog = Route.useLoaderData();
   const { game } = Route.useSearch();
+  const player = usePlayer();
+  const selected = catalog.games.find((item) => item.id === game);
+  const blocked = Boolean(game && selected && !selected.enabled);
+
+  if (game && !player) {
+    return <Navigate to="/login" search={{ game }} replace />;
+  }
 
   return (
-    <Page
-      eyebrow={t.quests.eyebrow}
-      title={t.quests.title}
-      intro={t.quests.intro}
-      source={t.quests.source}
-      hero={<GamesBanner />}
-    >
-      {game ? (
-        <section>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <Link
-              to="/quests"
-              search={{}}
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground"
-            >
-              <ArrowLeft className="h-4 w-4" /> {t.quests.backToGames}
-            </Link>
-            <h2 className="text-lg font-bold">{gameTitle(t, game)}</h2>
-          </div>
-          <div className="mt-5">
-            {game === "words" ? (
-              <WordGames />
-            ) : game === "search" ? (
-              <WordSearch />
-            ) : game === "trivia" ? (
-              <Trivia />
-            ) : game === "facts" ? (
-              <FactCheck />
-            ) : (
-              <PictorialGames kind={game} />
-            )}
-          </div>
-        </section>
-      ) : (
-        <GamePicker />
-      )}
-    </Page>
+    <PlayCatalogProvider catalog={catalog}>
+      <Page
+        eyebrow={t.quests.eyebrow}
+        title={t.quests.title}
+        intro={t.quests.intro}
+        source={catalog.settings.sourceLine || t.quests.source}
+        hero={catalog.settings.bannerEnabled ? <GamesBanner /> : undefined}
+      >
+        {game && !blocked ? (
+          <section>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <Link
+                to="/quests"
+                search={{}}
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground"
+              >
+                <ArrowLeft className="h-4 w-4" /> {t.quests.backToGames}
+              </Link>
+              <h2 className="text-lg font-bold">{gameTitle(t, game)}</h2>
+            </div>
+            <div className="mt-5">
+              {game === "words" ? (
+                <WordGames />
+              ) : game === "search" ? (
+                <WordSearch />
+              ) : game === "trivia" ? (
+                <Trivia />
+              ) : game === "facts" ? (
+                <FactCheck />
+              ) : (
+                <PictorialGames kind={game} />
+              )}
+            </div>
+          </section>
+        ) : (
+          <GamePicker />
+        )}
+      </Page>
+    </PlayCatalogProvider>
   );
 }

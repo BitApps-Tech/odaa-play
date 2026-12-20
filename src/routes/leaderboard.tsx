@@ -1,21 +1,36 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { Gift, Sparkles } from "lucide-react";
 import { Page } from "@/components/gadaa/Page";
-import { leaderboard, player, regionIds, rewards } from "@/lib/gadaa-data";
+import { regionIds } from "@/lib/gadaa-data";
 import { fill, useI18n } from "@/lib/i18n";
+import { getLeaderboardData, redeemReward } from "@/lib/player-fns";
 
 export const Route = createFileRoute("/leaderboard")({
   head: () => ({
     meta: [{ title: "Leaderboard — Odaa Play" }],
   }),
+  loader: () => getLeaderboardData(),
   component: Leaderboard,
 });
 
+function badgeForLevel(level: number) {
+  if (level >= 12) return "Abbaa Gadaa";
+  if (level >= 10) return "Odaa Keeper";
+  if (level >= 8) return "Buna Master";
+  if (level >= 6) return "Irreechaa Guide";
+  if (level >= 4) return "Lake Walker";
+  return "Odaa Explorer";
+}
+
 function Leaderboard() {
   const { t } = useI18n();
+  const router = useRouter();
+  const data = Route.useLoaderData();
   const [region, setRegion] = useState<string>("all");
-  const rows = leaderboard.filter((r) => region === "all" || r.region === region);
+  const [busy, setBusy] = useState<string | null>(null);
+  const rows = data.rows.filter((r) => region === "all" || r.region === region);
+  const xp = data.player?.xp ?? 0;
 
   return (
     <Page
@@ -57,18 +72,18 @@ function Leaderboard() {
               </thead>
               <tbody>
                 {rows.map((r) => {
-                  const me = r.name === player.name;
+                  const badge = badgeForLevel(r.level);
                   return (
                     <tr
-                      key={r.rank}
+                      key={r.id}
                       className={`border-b border-border/60 last:border-0 ${
-                        me ? "bg-primary/12 ring-1 ring-primary/40 ring-inset" : ""
+                        r.me ? "bg-primary/12 ring-1 ring-primary/40 ring-inset" : ""
                       }`}
                     >
                       <td className="px-4 py-3 font-display font-bold text-gold">{r.rank}</td>
                       <td className="px-4 py-3 font-medium">
                         {r.name}
-                        {me && (
+                        {r.me && (
                           <span className="ml-2 rounded-full bg-primary px-2 py-0.5 text-[10px] text-primary-foreground">
                             {t.common.you}
                           </span>
@@ -78,7 +93,7 @@ function Leaderboard() {
                         {t.leaderboard.regions[r.region] ?? r.region}
                       </td>
                       <td className="px-4 py-3 text-muted-foreground">
-                        Lv{r.level} · {t.leaderboard.badges[r.badge] ?? r.badge}
+                        Lv{r.level} · {t.leaderboard.badges[badge] ?? badge}
                       </td>
                       <td className="px-4 py-3 text-right font-semibold">
                         {r.xp.toLocaleString()}
@@ -91,17 +106,19 @@ function Leaderboard() {
           </div>
         </div>
         <p className="mt-3 text-xs text-muted-foreground">
-          {fill(t.leaderboard.rankNote, { rank: player.rank, xp: player.xp.toLocaleString() })}
+          {data.player
+            ? fill(t.leaderboard.rankNote, { rank: data.rank, xp: xp.toLocaleString() })
+            : t.leaderboard.guestRankNote}
         </p>
       </section>
 
       <section>
         <h2 className="text-xl font-bold">{t.leaderboard.store}</h2>
         <div className="mt-5 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {rewards.map((r) => {
+          {data.rewards.map((r) => {
             const copy = t.leaderboard.rewards[r.id];
             if (!copy) return null;
-            const affordable = player.xp >= r.cost;
+            const affordable = Boolean(data.player) && xp >= r.cost;
             return (
               <div key={r.id} className="glass hover-lift rounded-2xl p-6">
                 <span className="grid h-10 w-10 place-items-center rounded-xl bg-gold/15 text-gold ring-1 ring-gold/40">
@@ -117,12 +134,27 @@ function Leaderboard() {
                     <Sparkles className="h-4 w-4" />
                     {r.cost.toLocaleString()} XP
                   </span>
-                  <button
-                    disabled={!affordable}
-                    className="rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground transition-transform hover:scale-105 disabled:cursor-not-allowed disabled:bg-secondary disabled:text-muted-foreground disabled:hover:scale-100"
-                  >
-                    {affordable ? t.leaderboard.redeem : t.leaderboard.locked}
-                  </button>
+                  {data.player ? (
+                    <button
+                      disabled={!affordable || busy === r.id}
+                      onClick={() => {
+                        setBusy(r.id);
+                        void redeemReward({ data: { id: r.id } })
+                          .then(() => router.invalidate())
+                          .finally(() => setBusy(null));
+                      }}
+                      className="rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground transition-transform hover:scale-105 disabled:cursor-not-allowed disabled:bg-secondary disabled:text-muted-foreground disabled:hover:scale-100"
+                    >
+                      {affordable ? t.leaderboard.redeem : t.leaderboard.locked}
+                    </button>
+                  ) : (
+                    <Link
+                      to="/login"
+                      className="rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground"
+                    >
+                      {t.nav.signIn}
+                    </Link>
+                  )}
                 </div>
               </div>
             );

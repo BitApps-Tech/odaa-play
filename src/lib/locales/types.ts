@@ -1,6 +1,12 @@
 export type Locale = "en" | "am" | "om";
 
-export type AuthErrorCode = "invalid_phone" | "short_password" | "wrong_password";
+export type AuthErrorCode =
+  | "invalid_phone"
+  | "short_password"
+  | "wrong_password"
+  | "unknown_account"
+  | "phone_taken"
+  | "password_mismatch";
 
 export type Messages = {
   brand: { name: string; bureau: string; slogan: string; opening: string };
@@ -11,6 +17,7 @@ export type Messages = {
     heritage: string;
     leaderboard: string;
     aiGuide: string;
+    signIn: string;
     signOut: string;
     menu: string;
     language: string;
@@ -34,7 +41,19 @@ export type Messages = {
     submit: string;
     submitting: string;
     newNumber: string;
+    createAccount: string;
+    haveAccount: string;
+    registerTitle: string;
+    registerSubtitle: string;
+    confirmPassword: string;
+    registerSubmit: string;
+    registerSubmitting: string;
     errors: Record<AuthErrorCode, string>;
+  };
+  footer: {
+    copyright: string;
+    developedBy: string;
+    bitapps: string;
   };
   common: {
     level: string;
@@ -45,6 +64,8 @@ export type Messages = {
     pageNotFoundBody: string;
     pageFailed: string;
     pageFailedBody: string;
+    maintenanceTitle: string;
+    maintenanceBody: string;
   };
   dashboard: {
     featured: string;
@@ -84,6 +105,15 @@ export type Messages = {
     continue: string;
     ofTotal: string;
     featured: string;
+    recentScores: string;
+    noScores: string;
+    score: string;
+    xp: string;
+    result: string;
+    won: string;
+    lost: string;
+    time: string;
+    when: string;
   };
   quests: {
     eyebrow: string;
@@ -105,6 +135,12 @@ export type Messages = {
       gameOver: string;
       gameOverBody: string;
       tryAgain: string;
+      score: string;
+      saving: string;
+      saved: string;
+      saveFailed: string;
+      tapAnywhere: string;
+      closingSoon: string;
     };
     chooseGame: string;
     bannerAlt: string;
@@ -218,8 +254,9 @@ export type Messages = {
     player: string;
     region: string;
     titleCol: string;
-    rankNote: string;
-    store: string;
+      rankNote: string;
+      guestRankNote: string;
+      store: string;
     redeem: string;
     locked: string;
     regions: Record<string, string>;
@@ -239,6 +276,11 @@ export type Messages = {
     send: string;
     open: string;
     fallback: string;
+    typing: string;
+    followUp: string;
+    replyIn: string;
+    autoLanguage: string;
+    languageNames: { en: string; am: string; om: string };
     prompts: { id: string; text: string }[];
     answers: Record<string, string>;
   };

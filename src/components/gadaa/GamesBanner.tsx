@@ -1,9 +1,11 @@
 import banner from "@/assets/games/odaa-play-banner.jpg";
 import { octbSourceUrl } from "@/lib/gadaa-data";
 import { useI18n } from "@/lib/i18n";
+import { useSiteStatus } from "@/lib/site-status";
 
 export function GamesBanner() {
   const { t } = useI18n();
+  const status = useSiteStatus();
 
   return (
     <section className="relative w-full">
@@ -21,9 +23,9 @@ export function GamesBanner() {
           </p>
           <h1 className="mt-1 font-display text-2xl font-bold leading-tight sm:text-3xl">{t.quests.title}</h1>
           <p className="mt-1.5 text-xs text-foreground/90 sm:text-sm">{t.quests.intro}</p>
-          {t.quests.source && (
+          {(status.sourceLine || t.quests.source) && (
             <p className="mt-1.5 text-[11px] text-muted-foreground">
-              {t.quests.source}{" "}
+              {status.sourceLine || t.quests.source}{" "}
               <a
                 href={octbSourceUrl}
                 target="_blank"

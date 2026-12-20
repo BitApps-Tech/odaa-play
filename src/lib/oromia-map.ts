@@ -23,6 +23,10 @@ export const mapSiteTypes = [
 
 export type MapSiteType = (typeof mapSiteTypes)[number];
 
+export function isMapSiteType(value: string): value is MapSiteType {
+  return (mapSiteTypes as readonly string[]).includes(value);
+}
+
 export type MapSite = {
   id: string;
   name: string;

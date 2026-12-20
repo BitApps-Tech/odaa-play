@@ -50,6 +50,10 @@
   --animate-rise: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-glow-pulse: glow-pulse 3.2s ease-in-out infinite;
   --animate-float: float 6s ease-in-out infinite;
+  --animate-modal-pop: modal-pop 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-modal-fade: modal-fade 0.28s ease both;
+  --animate-modal-spark: modal-spark 1.6s ease-in-out infinite;
+  --animate-modal-bounce: modal-bounce 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 :root {
@@ -179,6 +183,70 @@
   }
   50% {
     transform: translateY(-8px);
+  }
+}
+
+@keyframes modal-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modal-pop {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes modal-drain {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes modal-spark {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0) scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-8px) scale(1.15);
+  }
+}
+
+@keyframes modal-bounce {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  70% {
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-modal-spark,
+  .animate-modal-bounce,
+  .animate-modal-pop,
+  .animate-modal-fade {
+    animation: none !important;
   }
 }
 

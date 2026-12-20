@@ -1,19 +1,43 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Check, X } from "lucide-react";
 import { GameRound } from "./GameRound";
-import { FACT_CHECK_XP, factChecks } from "@/lib/gadaa-data";
+import { factChecks as fallbackFacts } from "@/lib/gadaa-data";
 import { fill, useI18n } from "@/lib/i18n";
+import { useGameConfig, usePlayCatalog } from "@/lib/play-catalog";
+import { difficultyNumber, pickRound, useRoundSeed } from "@/lib/play-round";
+import { localized } from "@/lib/play-types";
 
 export function FactCheck() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const g = t.quests.factCheck;
+  const catalog = usePlayCatalog();
+  const config = useGameConfig("facts");
+  const allFacts =
+    catalog?.facts.length
+      ? catalog.facts
+      : fallbackFacts.map((item) => ({
+          id: item.id,
+          statementEn: t.quests.factCheckItems[item.id] ?? item.id,
+          statementOm: t.quests.factCheckItems[item.id] ?? item.id,
+          statementAm: t.quests.factCheckItems[item.id] ?? item.id,
+          truth: item.truth,
+          xp: 10,
+        }));
+  const { seed, reroll } = useRoundSeed("facts");
+  const factChecks = useMemo(
+    () => pickRound(allFacts, difficultyNumber(config.difficulty, "roundSize", 8), seed),
+    [allFacts, config.difficulty, seed],
+  );
   const [index, setIndex] = useState(0);
   const [choice, setChoice] = useState<boolean | null>(null);
   const [right, setRight] = useState(0);
   const item = factChecks[index];
   const done = index >= factChecks.length;
-  const statement = item ? (t.quests.factCheckItems[item.id] ?? item.id) : "";
+  const statement = item
+    ? localized(locale, item.statementEn, item.statementOm, item.statementAm)
+    : "";
   const correct = item ? choice === item.truth : false;
+  const xpEach = item?.xp ?? 10;
 
   function pick(value: boolean) {
     if (!item || choice !== null) return;
@@ -30,10 +54,11 @@ export function FactCheck() {
     setIndex(0);
     setChoice(null);
     setRight(0);
+    reroll();
   }
 
   return (
-    <GameRound id="facts" won={done} xp={right * FACT_CHECK_XP} onReset={reset}>
+    <GameRound id="facts" won={done} xp={right * xpEach} score={right} onReset={reset}>
     {item ? (
     <section className="mx-auto max-w-lg">
       <p className="text-sm text-muted-foreground">{g.intro}</p>
